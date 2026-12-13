@@ -188,6 +188,21 @@ walls. Note the card is still stretched into whatever box the dashboard gives it
 `width` / `height` close to the shape it occupies on screen or a `contain` image looks
 distorted anyway.
 
+- **`screens`** — a media player's picture shown on a TV in the plan: `{ entity, corners:
+  { tl, tr, bl }, states?, opacity? }`. The picture (`entity_picture`, e.g. the screen
+  capture of an Android TV / Fire TV media player, or album art) is stretched onto the
+  parallelogram given by the screen's top-left, top-right and bottom-left corners on the
+  canvas, and follows the entity as the picture changes. It shows in any state but `off`,
+  `standby`, `unavailable` and `unknown`, or only in the listed `states`. On a plan rendered
+  with an orthographic camera every flat rectangle is a parallelogram on the canvas, so
+  three corners place it exactly.
+
+  ```yaml
+  screens:
+    - entity: media_player.living_room_tv
+      corners: { tl: { x: 675, 'y': 88 }, tr: { x: 703, 'y': 144 }, bl: { x: 675, 'y': 112 } }
+  ```
+
 ### Background images on older WebViews
 
 An older WebView can leave a device badge visible while the plan and background
