@@ -58,6 +58,35 @@ describe("screens", () => {
     expect(img()).toBeNull();
   });
 
+  it("settles with more screens in view than the cache holds (each picture measured once)", async () => {
+    const pics = Array.from({ length: 33 }, (_, i) => dataUrl(`rgb(${40 + i * 6}, 90, 200)`));
+    const RealImage = window.Image;
+    let made = 0;
+    window.Image = class extends RealImage { constructor() { super(); made++; } } as typeof Image;
+    try {
+      const cfg = config();
+      cfg.floors![0].screens = pics.map((_, i) => ({ entity: `media_player.tv${i}`, corners: { tl: { x: 10 * i, y: 10 }, tr: { x: 10 * i + 8, y: 10 }, bl: { x: 10 * i, y: 16 } } }));
+      const card = document.createElement("easy-floorplan-card") as FloorplanCard;
+      card.setConfig(cfg);
+      card.hass = {
+        states: Object.fromEntries(pics.map((p, i) => [`media_player.tv${i}`, { entity_id: `media_player.tv${i}`, state: "playing", attributes: { entity_picture: p } }])),
+        entities: {}, callService: () => undefined, formatEntityState: (st: { state: string }) => st.state, hassUrl: (u: string) => u,
+      } as unknown as FloorplanCard["hass"];
+      document.body.append(card);
+      await until(() => card.shadowRoot!.querySelectorAll(".fp-screen").length === 33, card);
+      expect(card.shadowRoot!.querySelectorAll(".fp-screen")).toHaveLength(33);
+      await new Promise((r) => setTimeout(r, 600));
+      await card.updateComplete;
+      const settled = made;
+      await new Promise((r) => setTimeout(r, 400));
+      await card.updateComplete;
+      expect(made).toBe(settled);
+      expect(made).toBeLessThanOrEqual(40);
+    } finally {
+      window.Image = RealImage;
+    }
+  });
+
   it("follows History Replay: no live picture on a TV that was off, nor passed off as the past", async () => {
     const live = dataUrl("#3366cc");
     const card = document.createElement("easy-floorplan-card") as FloorplanCard;

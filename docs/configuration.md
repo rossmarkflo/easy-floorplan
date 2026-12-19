@@ -197,7 +197,7 @@ distorted anyway.
   drawn open), shown while an entity is in a given state and lit by their own light
   layers. See [Things that come and go](lighting.md#things-that-come-and-go-overlays).
 - **`screens`** — a media player's picture shown on a TV in the plan: `{ entity, corners:
-  { tl, tr, bl }, states?, opacity? }`. The picture (`entity_picture`, e.g. the screen
+  { tl, tr, bl }, states?, opacity?, showBlank? }`. The picture (`entity_picture`, e.g. the screen
   capture of an Android TV / Fire TV media player, or album art) is stretched onto the
   parallelogram given by the screen's top-left, top-right and bottom-left corners on the
   canvas, and follows the entity as the picture changes. It shows in any state but `off`,
@@ -208,6 +208,8 @@ distorted anyway.
   pass as the past. On a plan rendered with an
   orthographic camera every flat rectangle is a parallelogram on the canvas, so three
   corners place it exactly.
+
+  Screens are set in YAML only for now: the visual editor has no fields for them yet.
 
   ```yaml
   screens:

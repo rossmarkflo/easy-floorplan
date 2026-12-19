@@ -301,6 +301,8 @@ function floorMemoryKey(floors: readonly Floor[]): string {
 }
 
 /** How long an overlay (Floor.overlays) takes to fade in or out. */
+/** Blank-capture results kept for pictures no longer on screen (Floor.screens). */
+const SCREEN_CACHE = 32;
 const OVERLAY_FADE_MS = 600;
 /**
  * Light layers add with `mix-blend-mode: plus-lighter`. A browser without it
@@ -376,6 +378,8 @@ export class FloorplanCard extends LitElement {
   /** Screen pictures measured for blankness (Floor.screens): true = all black, false = has content. */
   private _screenBlank = new Map<string, boolean>();
   private _screenPending = new Set<string>();
+  /** The screen pictures the last render asked about: their results are never evicted. */
+  private _screenInView = new Set<string>();
 
   /**
    * Whether a screen picture is entirely black, or undefined while it is being
@@ -391,10 +395,16 @@ export class FloorplanCard extends LitElement {
     img.crossOrigin = "anonymous";
     const done = (blank: boolean) => {
       this._screenPending.delete(href);
-      // Keep the 32 most recent results: drop the oldest, not the lot, so
-      // other screens' unchanged pictures are not measured again.
+      // Keep at most 32 results for pictures no longer on screen: drop the
+      // oldest of those. A picture still in view keeps its result, however
+      // many screens there are, or it would be measured again and again.
       this._screenBlank.delete(href);
-      if (this._screenBlank.size >= 32) this._screenBlank.delete(this._screenBlank.keys().next().value as string);
+      if (this._screenBlank.size >= SCREEN_CACHE) {
+        for (const k of this._screenBlank.keys()) {
+          if (this._screenBlank.size < SCREEN_CACHE) break;
+          if (!this._screenInView.has(k)) this._screenBlank.delete(k);
+        }
+      }
       this._screenBlank.set(href, blank);
       this.requestUpdate();
     };
@@ -3460,10 +3470,12 @@ export class FloorplanCard extends LitElement {
               // picture is measured once, off-screen; until it is, it waits.
               // The player's state comes from renderHass, so History Replay
               // decides it; screens.ts hides the picture during replay.
-              const scr = screenPaints(active, renderHass, {
+              const scr0 = screenPaints(active, renderHass, {
                 hassUrl: this.hass?.hassUrl ? (path: string) => this.hass!.hassUrl!(path) : undefined,
                 replay: replayState.enabled,
-              }).filter((p) => p.showBlank || this._screenIsBlank(p.href) === false);
+              });
+              this._screenInView = new Set(scr0.map((p) => p.href));
+              const scr = scr0.filter((p) => p.showBlank || this._screenIsBlank(p.href) === false);
               if (!scr.length) return nothing;
               return svg`<g class="fp-screens">${scr.map((p) => svg`<image class="fp-screen" href=${p.href} x="0" y="0" width="1" height="1"
                   preserveAspectRatio="none" transform=${p.matrix} opacity=${p.opacity} />`)}</g>`;
