@@ -23,6 +23,8 @@ export interface LightLayerPaint {
   gain: [number, number, number];
   /** The layer pulses (FloorLightLayer.flicker). */
   flicker?: boolean;
+  /** The layer pulses clearly, off to full (FloorLightLayer.pulse). */
+  pulse?: boolean;
 }
 
 /** Below this a layer is not drawn at all (saves a composite per frame). */
@@ -178,7 +180,9 @@ export function lightLayerPaints(
       const k = intensityOf(l);
       gain = [k, k, k];
     }
-    if (gain && Math.max(...gain) >= MIN_GAIN) out.push(l.flicker ? { href: l.image, gain, flicker: true } : { href: l.image, gain });
+    if (gain && Math.max(...gain) >= MIN_GAIN) {
+      out.push(l.pulse ? { href: l.image, gain, pulse: true } : l.flicker ? { href: l.image, gain, flicker: true } : { href: l.image, gain });
+    }
   });
   return out;
 }
