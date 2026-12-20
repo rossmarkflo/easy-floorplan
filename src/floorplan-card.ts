@@ -4211,8 +4211,8 @@ export class FloorplanCard extends LitElement {
       83% { opacity: 1; } 91% { opacity: 0.85; } 100% { opacity: 1; }
     }
     /* A light layer that pulses clearly (FloorLightLayer.pulse): an alert. */
-    .fp-pulse { animation: fp-pulse 1.4s ease-in-out infinite; }
-    @keyframes fp-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.08; } }
+    .fp-pulse { animation: fp-pulse 2.4s ease-in-out infinite; }
+    @keyframes fp-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
     @media (prefers-reduced-motion: reduce) { .fp-flicker, .fp-pulse { animation: none; } }
     /* Overlays (Floor.overlays) fade in and out rather than snapping. */
     .fp-overlay { opacity: 0; transition: opacity 0.6s ease; }
