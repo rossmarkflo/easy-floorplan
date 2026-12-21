@@ -850,7 +850,7 @@ export interface FloorItem {
   labelPosition?: LabelPosition;
   /**
    * Put each part of the label (name, state, readings) on its own line instead
-   * of joining them with " · ". Lines are aligned toward the badge. Default false.
+   * of joining them with " · ". Lines are centred. Default false.
    */
   labelBreak?: boolean;
   /** Label line font size in pixels (issue #59). Default 12. */
