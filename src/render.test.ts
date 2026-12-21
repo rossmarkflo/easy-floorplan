@@ -922,6 +922,17 @@ describe("the legacy secondaryEntity pair, through the pool", () => {
       ),
     ).toBe("17.9 °C · 49.3% · 17.9 °C");
   });
+
+  it("labelBreak puts each part on its own line", () => {
+    expect(
+      itemBadgeLabel(
+        livingArea(),
+        sensor({ secondaryEntity: HUMIDITY, readings: [{ entity: TEMP }], labelBreak: true }),
+      ),
+    ).toBe("17.9 °C\n49.3%\n17.9 °C");
+    // One part: nothing to break.
+    expect(itemBadgeLabel(livingArea(), sensor({ labelBreak: true }))).toBe("17.9 °C");
+  });
 });
 
 describe("itemBadgeLabel (issues #61, #59)", () => {

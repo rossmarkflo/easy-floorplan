@@ -7829,7 +7829,9 @@ export class FloorplanCardEditor extends LitElement {
             style="font-size:${overlayLength(
               cardLabel || it.labelSize != null ? itemLabelSize(it.labelSize) : 11,
               scale
-            )};${cardLabel && labelColor ? `color:${labelColor};` : ""}"
+            )};${cardLabel && labelColor ? `color:${labelColor};` : ""}${cardLabel && it.labelBreak
+              ? "white-space:pre;text-align:center;"
+              : ""}"
             >${label}</span
           >`}
       </div>

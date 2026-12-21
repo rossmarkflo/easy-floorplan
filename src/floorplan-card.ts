@@ -2663,7 +2663,7 @@ export class FloorplanCard extends LitElement {
               style="font-size:${overlayLength(itemLabelSize(item.labelSize), scale)};${labelColor
             ? `color:${labelColor};`
             : ""}${item.labelBreak
-            ? "white-space:pre-line;text-align:center;"
+            ? "white-space:pre;text-align:center;"
             : ""}"
               >${labelText}</span
             >`

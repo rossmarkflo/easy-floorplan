@@ -1418,6 +1418,12 @@ export function itemLabelForm(it: FloorItem, overlayScale?: OverlayScale): FormS
       selector: { number: { min: 8, max: 40, step: 1, mode: "slider", unit_of_measurement: overlayUnit(overlayScale) } },
     },
     {
+      name: "labelBreak",
+      label: "One line each",
+      helper: "Name, state and readings on their own lines, centred, instead of one line joined by \" · \"",
+      selector: { boolean: {} },
+    },
+    {
       name: "disableLabelColor",
       label: "Disable label color",
       helper: "Keeps the text in its default color even if the icon changes color",
@@ -1439,6 +1445,7 @@ export function itemLabelForm(it: FloorItem, overlayScale?: OverlayScale): FormS
     data: {
       labelPosition: labelPositionOf(it),
       labelSize: it.labelSize ?? DEFAULT_LABEL_SIZE,
+      labelBreak: it.labelBreak ?? false,
       disableLabelColor: it.disableLabelColor ?? false,
       useCustomLabelColor: it.useCustomLabelColor ?? false,
       labelCustomColor: it.labelCustomColor ?? "",
@@ -1451,6 +1458,7 @@ export function itemLabelForm(it: FloorItem, overlayScale?: OverlayScale): FormS
       const isCustom = out.useCustomLabelColor ?? it.useCustomLabelColor ?? false;
 
       if (out.labelPosition === "below") out.labelPosition = undefined;
+      if (out.labelBreak === false) out.labelBreak = undefined;
       if (out.disableLabelColor === false) out.disableLabelColor = undefined;
       if (out.useCustomLabelColor === false) out.useCustomLabelColor = undefined;
 

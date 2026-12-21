@@ -563,7 +563,7 @@ describe("itemForm", () => {
       ["name", "showName"], // 1. Identity — what it is
       ["entity", "attribute"], // 2. What it reads…
       ["showState"], //         …including whether its own state shows
-      ["labelPosition", "labelSize", "disableLabelColor"], // 3. Label
+      ["labelPosition", "labelSize", "labelBreak", "disableLabelColor"], // 3. Label
       ["badgeMode", "elevationFrom", "size", "angle"], // 4. Badge
       // 5. Colour and the readings list are hand-rolled rows, not ha-form
       //    fields, so they do not appear here — the editor slots them into
@@ -2669,6 +2669,19 @@ describe("formSlice", () => {
     // renders nothing rather than throwing.
     expect(formSlice(spec, ["shutterStyle", "type"]).fields.map((f) => f.name)).toEqual(["type"]);
     expect(formSlice(spec, []).fields).toEqual([]);
+  });
+});
+
+describe("itemLabelForm — labelBreak", () => {
+  const item = { id: "i", entity: "light.a", kind: "light", x: 0, y: 0, showName: true } as FloorItem;
+
+  it("offers the checkbox, off by default, and drops false from the config", () => {
+    const form = itemLabelForm(item)!;
+    expect(form.fields.map((f) => f.name)).toContain("labelBreak");
+    expect(form.data.labelBreak).toBe(false);
+    expect(form.toPatch({ labelBreak: true })).toEqual({ labelBreak: true });
+    expect(form.toPatch({ labelBreak: false })).toEqual({ labelBreak: undefined });
+    expect(itemLabelForm({ ...item, labelBreak: true } as FloorItem)!.data.labelBreak).toBe(true);
   });
 });
 
