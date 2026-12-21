@@ -2029,7 +2029,7 @@ export function itemBadgeLabel(
     }
   }
 
-  return parts.join(" · ");
+  return parts.join(item.labelBreak ? "\n" : " · ");
 }
 
 /**

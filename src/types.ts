@@ -848,6 +848,11 @@ export interface FloorItem {
   readings?: ItemReading[];
   /** Where the label sits relative to the badge (issue #180). Default `below`. */
   labelPosition?: LabelPosition;
+  /**
+   * Put each part of the label (name, state, readings) on its own line instead
+   * of joining them with " · ". Lines are aligned toward the badge. Default false.
+   */
+  labelBreak?: boolean;
   /** Label line font size in pixels (issue #59). Default 12. */
   labelSize?: number;
   /**
