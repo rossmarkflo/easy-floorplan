@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FOLLOW_SPACING, followPositions, followTarget } from "./follow-room";
+import { DEFAULT_FOLLOW_SPACING, followPositions, followTarget, pointsTransform, readPosition } from "./follow-room";
 import type { Area, FloorItem, FloorplanCardConfig } from "./types";
 import { validateYCoordinates } from "./config-coordinates";
 
@@ -86,5 +86,68 @@ describe("follow spacing", () => {
     expect(m.get(a)).toEqual({ x: 30, y: 50 });
     expect(m.get(b)).toEqual({ x: 50, y: 50 });
     expect(m.get(c)).toEqual({ x: 70, y: 50 });
+  });
+});
+
+describe("follow a live position (#216)", () => {
+  const vac = (attrs: Record<string, unknown>) =>
+    ({ states: { "camera.map": { state: "idle", attributes: attrs } } }) as never;
+  // A robot map in millimetres with y counting up; the plan counts y down at 0.05 units per mm.
+  const points = [
+    { from: [0, 0], to: [100, 400] },
+    { from: [1000, 0], to: [150, 400] },
+    { from: [0, 1000], to: [100, 350] },
+  ] as never;
+  const robot = (extra = {}) =>
+    ({ id: "v", entity: "vacuum.v", x: 0, y: 0, follow: { entity: "camera.map", attribute: "vacuum_position", points, ...extra } }) as unknown as FloorItem;
+
+  it("reads {x, y}, [x, y] and text with two numbers", () => {
+    expect(readPosition({ x: 1, y: 2, a: 8 })).toEqual([1, 2]);
+    expect(readPosition([3, 4])).toEqual([3, 4]);
+    expect(readPosition("(6607, -7730, a = 8)")).toEqual([6607, -7730]);
+    expect(readPosition("docked")).toBeNull();
+    expect(readPosition({ x: "1", y: 2 })).toBeNull();
+    expect(readPosition(undefined)).toBeNull();
+  });
+
+  it("three points map a mirrored axis", () => {
+    const t = followTarget(robot(), areas, vac({ vacuum_position: { x: 2000, y: 2000 } }));
+    expect(t).toEqual({ key: "", x: 200, y: 300 });
+  });
+
+  it("two points give scale, rotation and offset", () => {
+    // A quarter turn: from-x runs along the plan's y.
+    const m = pointsTransform([{ from: [0, 0], to: [10, 10] }, { from: [10, 0], to: [10, 30] }])!;
+    expect(m([10, 0])).toEqual([10, 30]);
+    const [x, y] = m([0, 10]);
+    expect(x).toBeCloseTo(-10);
+    expect(y).toBeCloseTo(10);
+  });
+
+  it("too few, repeated or broken points place nothing", () => {
+    expect(pointsTransform(undefined)).toBeNull();
+    expect(pointsTransform([{ from: [0, 0], to: [1, 1] }])).toBeNull();
+    expect(pointsTransform([{ from: [0, 0], to: [1, 1] }, { from: [0, 0], to: [5, 5] }])).toBeNull();
+    expect(pointsTransform([{ from: [0, 0], to: [1, 1] }, { from: ["a", 0], to: [5, 5] }] as never)).toBeNull();
+  });
+
+  it("three points on one line fall back to the first two", () => {
+    const m = pointsTransform([{ from: [0, 0], to: [0, 0] }, { from: [1, 0], to: [2, 0] }, { from: [2, 0], to: [4, 0] }])!;
+    const [x, y] = m([0, 1]);
+    expect(x).toBeCloseTo(0);
+    expect(y).toBeCloseTo(2);
+  });
+
+  it("no position, or no usable points, hides the device", () => {
+    expect(followTarget(robot(), areas, vac({}))).toBeNull();
+    expect(followTarget(robot({ points: [] }), areas, vac({ vacuum_position: [1, 2] }))).toBeNull();
+  });
+
+  it("ignores rooms and at, and is not lined up with others", () => {
+    const a = robot({ at: { idle: { x: 1, y: 1 } } });
+    const b = { ...robot(), id: "w" } as FloorItem;
+    const m = followPositions([a, b], areas, vac({ vacuum_position: [0, 0] }));
+    expect(m.get(a)).toEqual({ x: 100, y: 400 });
+    expect(m.get(b)).toEqual({ x: 100, y: 400 });
   });
 });

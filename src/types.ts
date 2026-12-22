@@ -740,6 +740,17 @@ export interface ItemReading {
  */
 export type LabelPosition = "below" | "left" | "right" | "above" | "auto";
 
+/**
+ * One reference point for {@link FollowRoom.points}: where the entity's own
+ * coordinates `from` sit on the plan, `to` (canvas units). Pairs rather than
+ * `{x, y}` objects, so HA's YAML cannot read an unquoted `y` key as `true`
+ * (#312).
+ */
+export interface FollowPoint {
+  from: [number, number];
+  to: [number, number];
+}
+
 /** See {@link FloorItem.follow}. */
 export interface FollowRoom {
   /** Entity whose state is the room's name (or a key of `at`). */
@@ -756,6 +767,19 @@ export interface FollowRoom {
    * placed this way are not spread side by side.
    */
   xy?: { x?: string; y?: string };
+  /**
+   * Follow a live position instead of a room (#216): the attribute of
+   * `entity` that holds the device's coordinates — `{x, y}`, `[x, y]` or
+   * text such as "1200, 3400" (a robot vacuum's position, a mower's). Needs
+   * `points` to place them on the plan; `at` and the room names are not used.
+   */
+  attribute?: string;
+  /**
+   * Reference points that map the attribute's coordinates onto the plan.
+   * Two give scale, rotation and offset; three (the first three are used)
+   * also cover a mirrored map or different scales across and down.
+   */
+  points?: FollowPoint[];
 }
 
 /** An entity icon placed on the plan. */
@@ -903,6 +927,10 @@ export interface FloorItem {
    * devices in the same room line up side by side, `spacing` apart.
    * Combine with `badgeContent: "picture"` on a person for a photo that
    * floats in the room they are in.
+   *
+   * With `attribute` and `points` it follows a live position instead (#216):
+   * a robot vacuum's coordinates, mapped onto the plan and updated as the
+   * attribute changes; no position hides it.
    */
   follow?: FollowRoom;
   /**

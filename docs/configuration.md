@@ -428,6 +428,37 @@ items:
   dimming around it, and the room check of "only when zoomed". For a person's photo none of
   these apply; for a lamp that follows a room, keep them in mind.
 
+#### Follow a live position
+
+With `attribute` and `points`, `follow` tracks coordinates instead of a room: a robot
+vacuum or mower whose integration reports where it is. The badge sits at that spot and
+glides as it moves.
+
+```yaml
+items:
+  - id: vacuum_live
+    entity: vacuum.robo
+    follow:
+      entity: camera.robo_map           # the entity that carries the position
+      attribute: vacuum_position        # an {x, y} object, an [x, y] pair or "6607, 7730"
+      points:                           # its coordinates → the plan's (canvas units)
+        - { from: [0, 0],    to: [400, 300] } # 5 m right is 250 units right,
+        - { from: [5000, 0], to: [650, 300] }
+        - { from: [0, 5000], to: [400, 50] }  # 5 m "up" on the robot's map is up the plan
+    visibility:
+      - { condition: state, entity: vacuum.robo, state_not: docked }
+```
+
+- `points` pairs a position in the entity's coordinates (`from`) with the same spot on the
+  plan (`to`). Two points cover scale, rotation and offset. Three (the first three are used,
+  not on one line) also cover a mirrored axis or a different scale across and down: robot
+  maps usually count `y` upwards while the plan counts it down, so most robots need three.
+- To find them, note the reported position at three places you can find on the plan, such
+  as the dock and two far corners, and the plan coordinates of those places.
+- No position (the attribute is missing or holds no two numbers) hides the device, as an
+  unknown room does. `at` and the room names are not used, and two devices never line up
+  side by side: each sits at its own position.
+
 ### Cast light
 
 Set `glow: true` on a light and it pools its own color and brightness onto the plan,
