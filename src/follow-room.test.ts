@@ -29,6 +29,30 @@ describe("followTarget", () => {
   });
 });
 
+describe("follow.xy (an exact position from the entity's attributes)", () => {
+  const withAttrs = (state: string, attributes: Record<string, unknown>) =>
+    ({ states: { "sensor.f_pos": { state, attributes } } }) as never;
+  it("uses the attributes while the room is on this floor", () => {
+    const it = person("f", "sensor.f_pos", { xy: { x: "cx", y: "cy" } });
+    expect(followTarget(it, areas, withAttrs("Kitchen", { cx: 12.5, cy: 30 }))).toEqual({ key: "xy:f", x: 12.5, y: 30 });
+  });
+  it("falls back to the room's point when an attribute is missing", () => {
+    const it = person("f", "sensor.f_pos", { xy: { x: "cx", y: "cy" } });
+    expect(followTarget(it, areas, withAttrs("Kitchen", { cx: 12.5 }))).toEqual({ key: "area:k", x: 50, y: 50 });
+  });
+  it("stays hidden when the room is on another floor", () => {
+    const it = person("f", "sensor.f_pos", { xy: { x: "cx", y: "cy" } });
+    expect(followTarget(it, areas, withAttrs("Sigrid", { cx: 1, cy: 2 }))).toBeNull();
+  });
+  it("two devices with positions in one room are not spread", () => {
+    const a = person("a", "sensor.f_pos", { xy: {} });
+    const b = person("b", "sensor.f_pos", { xy: {} });
+    const m = followPositions([a, b], areas, withAttrs("Kitchen", { x: 7, y: 8 }));
+    expect(m.get(a)).toEqual({ x: 7, y: 8 });
+    expect(m.get(b)).toEqual({ x: 7, y: 8 });
+  });
+});
+
 describe("followPositions", () => {
   it("lines up devices that share a room, centred on its point", () => {
     const a = person("a", "sensor.a");

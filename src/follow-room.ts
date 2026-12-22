@@ -15,7 +15,7 @@ const norm = (s: string) => s.trim().toLowerCase();
 
 /** Where a following device's room is, or null when its state names none. */
 export function followTarget(
-  item: Pick<FloorItem, "follow">,
+  item: Pick<FloorItem, "follow"> & { id?: string },
   areas: readonly Area[] | undefined,
   hass: Pick<RenderHass, "states"> | undefined,
 ): { key: string; x: number; y: number } | null {
@@ -25,13 +25,25 @@ export function followTarget(
   if (state === undefined || state === "") return null;
   const at = f.at ?? {};
   const exact = at[state] ?? Object.entries(at).find(([k]) => norm(k) === norm(state))?.[1];
-  if (exact && Number.isFinite(exact.x) && Number.isFinite(exact.y)) return { key: `at:${norm(state)}`, x: exact.x, y: exact.y };
-  const area = (areas ?? []).find(
-    (a) => a.points?.length >= 3 && ((a.name && norm(a.name) === norm(state)) || norm(a.id) === norm(state)),
-  );
-  if (!area) return null;
-  const p = areaLabelPoint(area.points);
-  return { key: `area:${area.id}`, x: p.x, y: p.y };
+  const area = exact
+    ? undefined
+    : (areas ?? []).find(
+        (a) => a.points?.length >= 3 && ((a.name && norm(a.name) === norm(state)) || norm(a.id) === norm(state)),
+      );
+  const onFloor = (exact && Number.isFinite(exact.x) && Number.isFinite(exact.y)) || !!area;
+  if (!onFloor) return null;
+  // An exact position from the entity's attributes (FollowRoom.xy) wins over
+  // the room's point, as long as the room is on this floor.
+  if (f.xy) {
+    const attrs = hass?.states[f.entity]?.attributes as Record<string, unknown> | undefined;
+    const ax = Number(attrs?.[f.xy.x ?? "x"]);
+    const ay = Number(attrs?.[f.xy.y ?? "y"]);
+    if (attrs && attrs[f.xy.x ?? "x"] !== undefined && attrs[f.xy.y ?? "y"] !== undefined && Number.isFinite(ax) && Number.isFinite(ay))
+      return { key: `xy:${item.id ?? f.entity}`, x: ax, y: ay };
+  }
+  if (exact) return { key: `at:${norm(state)}`, x: exact.x, y: exact.y };
+  const p = areaLabelPoint(area!.points);
+  return { key: `area:${area!.id}`, x: p.x, y: p.y };
 }
 
 /**

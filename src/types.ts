@@ -748,6 +748,14 @@ export interface FollowRoom {
   at?: Record<string, { x: number; y: number }>;
   /** Gap between devices sharing a room, canvas units. Default 44. */
   spacing?: number;
+  /**
+   * Exact position inside the room from two numeric attributes of `entity`
+   * (canvas units), e.g. a BLE x/y estimate. Used only while the state still
+   * names a room on this floor, so the floor gating stays the room's; when an
+   * attribute is missing the device falls back to the room's point. Devices
+   * placed this way are not spread side by side.
+   */
+  xy?: { x?: string; y?: string };
 }
 
 /** An entity icon placed on the plan. */
