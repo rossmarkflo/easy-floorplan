@@ -438,6 +438,8 @@ glides as it moves.
 items:
   - id: vacuum_live
     entity: vacuum.robo
+    x: 400                              # required, as on every device; unused while it follows
+    'y': 300
     follow:
       entity: camera.robo_map           # the entity that carries the position
       attribute: vacuum_position        # an {x, y} object, an [x, y] pair or "6607, 7730"
